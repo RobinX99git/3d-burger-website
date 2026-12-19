@@ -1,23 +1,30 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 // ============================================================
-// STACKHOUSE — cinematic scroll film
-// One scroll timeline drives the camera and the burger:
-// orbit in -> explode into layers -> griddle close-up -> reassemble
+// STACKHOUSE — cinematic scroll film with a REAL 3D burger
+// Model: "Classic Cheeseburger" by Mint, CC0 (public domain)
+// https://mint.gg/free-3d-models/classic-cheeseburger
+// The single mesh is sliced into layer bands at load time so
+// the scroll film can explode it layer by layer.
 // ============================================================
+
+const MODEL_URL = "https://cdn.mint.gg/owned-artifacts/b75ef0713d6f3a61b8c2a3a05b251e624b9358a6533929e2599e98ea03cb1301";
 
 const canvas = document.getElementById("scene");
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
 
 // ---------- Lights ----------
-scene.add(new THREE.AmbientLight(0xfff2df, 0.5));
-const key = new THREE.DirectionalLight(0xffd9a0, 2.4);
+scene.add(new THREE.AmbientLight(0xfff2df, 0.55));
+const key = new THREE.DirectionalLight(0xffd9a0, 2.6);
 key.position.set(4, 7, 5);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -39,105 +46,72 @@ shadowPlane.position.y = -1.55;
 shadowPlane.receiveShadow = true;
 scene.add(shadowPlane);
 
-// ---------- Burger construction (original, built from primitives) ----------
+// ---------- Burger: real model, sliced into layers ----------
 const burger = new THREE.Group();
 scene.add(burger);
+let layers = [];
+let modelReady = false;
 
-function mat(color, roughness = 0.6, extra = {}) {
-  return new THREE.MeshStandardMaterial({ color, roughness, ...extra });
-}
-function addLayer(mesh, y, explodeY, name) {
-  mesh.position.y = y;
-  mesh.castShadow = true;
-  mesh.userData = { baseY: y, explodeY, name };
-  burger.add(mesh);
-  return mesh;
-}
+// Layer bands by height (model Y range is about -0.678 .. 0.678)
+const BANDS = [
+  { max: -0.38, explode: -0.95 }, // bottom bun
+  { max: -0.18, explode: -0.3 },  // patty
+  { max: 0.02, explode: 0.35 },   // cheese
+  { max: 0.18, explode: 1.0 },    // tomato & greens
+  { max: 0.32, explode: 1.65 },   // lettuce
+  { max: Infinity, explode: 2.35 }, // top bun
+];
 
-// Bottom bun
-const bunBottom = addLayer(
-  new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.5, 0.42, 48), mat(0xe8a34e, 0.55)),
-  -1.05, -1.05, "bun-bottom"
-);
-// Sauce disc
-const sauce = addLayer(
-  new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.58, 0.09, 48), mat(0xf2c14e, 0.35)),
-  -0.8, -0.35, "sauce"
-);
-// Patty with slightly irregular edge
-const pattyGeo = new THREE.CylinderGeometry(1.72, 1.72, 0.34, 64);
-{
-  const pos = pattyGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i);
-    const r = Math.hypot(x, z);
-    if (r > 1.2) {
-      const n = 1 + (Math.sin(Math.atan2(z, x) * 9) * 0.03 + (Math.random() - 0.5) * 0.03);
-      pos.setX(i, x * n); pos.setZ(i, z * n);
-    }
+function sliceIntoLayers(sourceMesh) {
+  const geo = sourceMesh.geometry.toNonIndexed();
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  const uv = geo.attributes.uv;
+  const triCount = pos.count / 3;
+  const bandTris = BANDS.map(() => []);
+  for (let t = 0; t < triCount; t++) {
+    const cy = (pos.getY(t * 3) + pos.getY(t * 3 + 1) + pos.getY(t * 3 + 2)) / 3;
+    const band = BANDS.findIndex((b) => cy <= b.max);
+    bandTris[band === -1 ? BANDS.length - 1 : band].push(t);
   }
-  pattyGeo.computeVertexNormals();
+  return bandTris.map((tris, i) => {
+    const positions = new Float32Array(tris.length * 9);
+    const normals = new Float32Array(tris.length * 9);
+    const uvs = uv ? new Float32Array(tris.length * 6) : null;
+    tris.forEach((t, k) => {
+      for (let v = 0; v < 3; v++) {
+        const src = t * 3 + v;
+        positions.set([pos.getX(src), pos.getY(src), pos.getZ(src)], (k * 3 + v) * 3);
+        normals.set([nor.getX(src), nor.getY(src), nor.getZ(src)], (k * 3 + v) * 3);
+        if (uvs) uvs.set([uv.getX(src), uv.getY(src)], (k * 3 + v) * 2);
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+    if (uvs) g.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+    const mesh = new THREE.Mesh(g, sourceMesh.material);
+    mesh.castShadow = true;
+    mesh.userData = { baseY: 0, explodeY: BANDS[i].explode };
+    return mesh;
+  });
 }
-const patty = addLayer(new THREE.Mesh(pattyGeo, mat(0x6e3b1e, 0.85)), -0.58, 0.35, "patty");
-// Cheese: thin square rotated 45 degrees, corners drooping via extra small boxes
-const cheeseGroup = new THREE.Group();
-const cheese = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.07, 2.6), mat(0xffb52e, 0.3, { emissive: 0x7a4a08, emissiveIntensity: 0.25 }));
-cheese.rotation.y = Math.PI / 4;
-cheese.castShadow = true;
-cheeseGroup.add(cheese);
-for (let i = 0; i < 4; i++) {
-  const drip = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.08), cheese.material);
-  const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-  drip.position.set(Math.cos(a) * 1.55, -0.14, Math.sin(a) * 1.55);
-  drip.rotation.y = -a;
-  cheeseGroup.add(drip);
-}
-addLayer(cheeseGroup, -0.37, 1.05, "cheese");
-// Tomato
-const tomato = addLayer(
-  new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.16, 48), mat(0xd93a2b, 0.35)),
-  -0.22, 1.7, "tomato"
-);
-// Lettuce: wavy flattened torus
-const lettuceGeo = new THREE.TorusGeometry(1.35, 0.22, 12, 64);
-{
-  const pos = lettuceGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i);
-    pos.setZ(i, pos.getZ(i) + Math.sin(Math.atan2(y, x) * 7) * 0.09);
-  }
-  lettuceGeo.computeVertexNormals();
-}
-const lettuce = addLayer(new THREE.Mesh(lettuceGeo, mat(0x7fb069, 0.5)), -0.05, 2.35, "lettuce");
-lettuce.rotation.x = Math.PI / 2;
-lettuce.scale.z = 0.55;
-// Top bun (dome) + sesame seeds
-const bunTopGroup = new THREE.Group();
-const bunTop = new THREE.Mesh(
-  new THREE.SphereGeometry(1.68, 48, 32, 0, Math.PI * 2, 0, Math.PI / 2),
-  mat(0xeda94f, 0.5)
-);
-bunTop.scale.y = 0.72;
-bunTop.castShadow = true;
-bunTopGroup.add(bunTop);
-const seedGeo = new THREE.SphereGeometry(0.055, 10, 10);
-const seedMat = mat(0xfff3d6, 0.4);
-for (let i = 0; i < 26; i++) {
-  const seed = new THREE.Mesh(seedGeo, seedMat);
-  const theta = Math.random() * Math.PI * 2;
-  const phi = Math.random() * 0.9;
-  seed.position.set(
-    Math.sin(phi) * Math.cos(theta) * 1.66,
-    Math.cos(phi) * 1.68 * 0.72 + 0.02,
-    Math.sin(phi) * Math.sin(theta) * 1.66
-  );
-  seed.scale.set(1, 0.55, 1.6);
-  seed.rotation.y = theta;
-  bunTopGroup.add(seed);
-}
-addLayer(bunTopGroup, 0.08, 3.05, "bun-top");
 
-const layers = [bunBottom, sauce, patty, cheeseGroup, tomato, lettuce, bunTopGroup];
+new GLTFLoader().load(
+  MODEL_URL,
+  (gltf) => {
+    let source = null;
+    gltf.scene.traverse((o) => { if (o.isMesh && !source) source = o; });
+    if (!source) return;
+    layers = sliceIntoLayers(source);
+    layers.forEach((l) => burger.add(l));
+    burger.scale.setScalar(1.85);
+    modelReady = true;
+    layout();
+  },
+  undefined,
+  (err) => console.error("Burger model failed to load", err)
+);
 
 // ---------- Steam (visible in the griddle scene) ----------
 function makeSpriteTexture() {
@@ -210,7 +184,6 @@ function cameraAt(p) {
 }
 
 function explodeAt(p) {
-  // Explode between .30-.52, hold, reassemble .66-.86
   return smooth(0.3, 0.52, p) * (1 - smooth(0.66, 0.86, p));
 }
 function griddleAt(p) {
@@ -234,8 +207,6 @@ function layout() {
   camera.updateProjectionMatrix();
   burger.position.x = w > 820 ? 1.9 : 0;
   burger.position.y = w > 820 ? 0 : 1.1;
-  const s = w > 820 ? 1 : 0.78;
-  burger.scale.setScalar(s);
   shadowPlane.position.x = burger.position.x;
 }
 window.addEventListener("resize", layout);
@@ -269,14 +240,15 @@ function animate() {
   camera.position.set(cx, cy, cz);
   camera.lookAt(burger.position.x, ty, 0);
 
-  const ex = explodeAt(p);
-  layers.forEach((layer, i) => {
-    const stagger = smooth(0, 1, clamp01(ex * 1.25 - i * 0.035));
-    layer.position.y = lerp(layer.userData.baseY, layer.userData.explodeY, stagger);
-    layer.rotation.y = stagger * (i % 2 === 0 ? 0.22 : -0.22);
-  });
-  burger.rotation.y = Math.sin(t * 0.25) * 0.06;
-  burger.position.y += Math.sin(t * 1.1) * 0.0009;
+  if (modelReady) {
+    const ex = explodeAt(p);
+    layers.forEach((layer, i) => {
+      const stagger = smooth(0, 1, clamp01(ex * 1.25 - i * 0.035));
+      layer.position.y = lerp(layer.userData.baseY, layer.userData.explodeY, stagger);
+      layer.rotation.y = stagger * (i % 2 === 0 ? 0.22 : -0.22);
+    });
+    burger.rotation.y = Math.sin(t * 0.25) * 0.06;
+  }
 
   const g = griddleAt(p);
   griddleGlow.intensity = g * 70;

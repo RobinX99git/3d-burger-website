@@ -9,7 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 <script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
 </script>
 </head>
 <body>
@@ -49,13 +52,12 @@
     </div>
 
     <div class="layer-labels" aria-hidden="true">
-      <span class="label" data-layer="bun-top">Sesame brioche crown</span>
-      <span class="label" data-layer="lettuce">Crisp garden lettuce</span>
-      <span class="label" data-layer="tomato">Vine tomato</span>
-      <span class="label" data-layer="cheese">Molten cheddar</span>
-      <span class="label" data-layer="patty">Smashed beef patty</span>
-      <span class="label" data-layer="sauce">House stack sauce</span>
-      <span class="label" data-layer="bun-bottom">Toasted brioche base</span>
+      <span class="label">Sesame brioche crown</span>
+      <span class="label">Crisp garden lettuce</span>
+      <span class="label">Vine tomato & greens</span>
+      <span class="label">Molten cheddar</span>
+      <span class="label">Smashed beef patty</span>
+      <span class="label">Toasted brioche base</span>
     </div>
 
     <div class="film-progress"><span id="progressBar"></span></div>
