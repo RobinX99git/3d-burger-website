@@ -6,8 +6,56 @@
   --muted: #bfae97;
   --cheddar: #ffb347;
   --flame: #ff6b35;
+  --glow-rgb: 255, 140, 66;
   --radius: 18px;
 }
+html[data-theme="tomato"] {
+  --bg: #120a09;
+  --bg-alt: #1c100e;
+  --card: #261512;
+  --cream: #ffe9e2;
+  --muted: #d8b3a6;
+  --cheddar: #ff6b57;
+  --flame: #e63312;
+  --glow-rgb: 255, 75, 62;
+}
+html[data-theme="mint"] {
+  --bg: #081110;
+  --bg-alt: #0e1a17;
+  --card: #13231e;
+  --cream: #e6f7ef;
+  --muted: #a9c8bb;
+  --cheddar: #3fd0a7;
+  --flame: #17a673;
+  --glow-rgb: 63, 208, 167;
+}
+html[data-theme="berry"] {
+  --bg: #100a16;
+  --bg-alt: #181022;
+  --card: #211631;
+  --cream: #f3eaff;
+  --muted: #c3b2dd;
+  --cheddar: #c86bfa;
+  --flame: #9333ea;
+  --glow-rgb: 200, 107, 250;
+}
+body, .section.alt, .card, .layer-card, .city, .stat { transition: background-color .5s ease, color .5s ease, border-color .5s ease; }
+
+.theme-picker {
+  position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 60;
+  display: flex; align-items: center; gap: .55rem;
+  padding: .55rem .8rem; border-radius: 999px;
+  background: rgba(13, 11, 9, .72); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+.theme-label { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-right: .15rem; }
+.theme-dot {
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  background: var(--dot); border: 2px solid rgba(255,255,255,.25);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.theme-dot:hover { transform: scale(1.15); }
+.theme-dot.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(var(--glow-rgb), .45); transform: scale(1.12); }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { font-family: "Barlow", system-ui, sans-serif; background: var(--bg); color: var(--cream); line-height: 1.6; overflow-x: hidden; }
@@ -43,9 +91,10 @@ a { color: inherit; text-decoration: none; }
 .film-sticky {
   position: sticky; top: 0; height: 100svh; overflow: hidden;
   background:
-    radial-gradient(1000px 600px at 72% 45%, rgba(255, 140, 66, .22), transparent 62%),
-    radial-gradient(700px 460px at 15% 90%, rgba(180, 84, 32, .14), transparent 60%),
-    linear-gradient(180deg, #14100c, #0d0b09 60%, #0a0806);
+    radial-gradient(1000px 600px at 72% 45%, rgba(var(--glow-rgb), .22), transparent 62%),
+    radial-gradient(700px 460px at 15% 90%, rgba(var(--glow-rgb), .14), transparent 60%),
+    linear-gradient(180deg, var(--bg-alt), var(--bg) 60%, var(--bg));
+  transition: background .5s ease;
 }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 .film-copy { position: absolute; z-index: 3; left: clamp(1.2rem, 6vw, 6rem); top: 50%; transform: translateY(-50%); max-width: 560px; }

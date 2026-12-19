@@ -270,6 +270,25 @@ function animate() {
 }
 animate();
 
+// ---------- Theme colour picker ----------
+const THEMES = {
+  cheddar: { rim: 0xff8c42, key: 0xffd9a0 },
+  tomato: { rim: 0xff4b3e, key: 0xffc4b8 },
+  mint: { rim: 0x3fd0a7, key: 0xc8f5e4 },
+  berry: { rim: 0xc86bfa, key: 0xe9d5ff },
+};
+const themeDots = document.querySelectorAll(".theme-dot");
+function applyTheme(name) {
+  if (!THEMES[name]) name = "cheddar";
+  document.documentElement.dataset.theme = name;
+  rim.color.setHex(THEMES[name].rim);
+  key.color.setHex(THEMES[name].key);
+  themeDots.forEach((d) => d.classList.toggle("active", d.dataset.theme === name));
+  try { localStorage.setItem("stackhouse-theme", name); } catch (e) { /* private mode */ }
+}
+themeDots.forEach((d) => d.addEventListener("click", () => applyTheme(d.dataset.theme)));
+applyTheme((() => { try { return localStorage.getItem("stackhouse-theme") || "cheddar"; } catch (e) { return "cheddar"; } })());
+
 // ---------- Scroll reveal for sections below the film ----------
 const observer = new IntersectionObserver(
   (entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); }),
