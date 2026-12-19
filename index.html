@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>STACKHOUSE — Smashed. Stacked. Gone.</title>
+<meta name="description" content="STACKHOUSE smash burgers — a cinematic 3D website demo. Watch the burger build itself as you scroll. Order on WhatsApp." />
+<link rel="stylesheet" href="styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#">STACK<span>HOUSE</span></a>
+  <nav>
+    <a href="#layers">The Layers</a>
+    <a href="#griddle">The Griddle</a>
+    <a href="#menu">Menu</a>
+    <a href="#story">Story</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <a class="btn btn-small" href="https://wa.me/36123456789" target="_blank" rel="noopener">Order Now</a>
+</header>
+
+<!-- Cinematic scroll film: pinned 3D burger, camera orbits, layers explode -->
+<section class="film" id="film">
+  <div class="film-sticky">
+    <canvas id="scene"></canvas>
+    <div class="film-copy">
+      <p class="film-kicker" data-scene="0">Budapest · Smash Burgers</p>
+      <h1 data-scene="0">SMASHED.<br/>STACKED.<br/><span>GONE.</span></h1>
+      <p class="film-sub" data-scene="0">Scroll — and watch the burger build itself.</p>
+
+      <h2 class="scene-title" data-scene="1">Seven layers.<br/>Zero shortcuts.</h2>
+      <p class="film-sub" data-scene="1">Every layer earns its place. Nothing hides.</p>
+
+      <h2 class="scene-title" data-scene="2">230°C.<br/>Ninety seconds.</h2>
+      <p class="film-sub" data-scene="2">One smash. One flip. A crust you can hear.</p>
+
+      <h2 class="scene-title" data-scene="3">Now…<br/>it's yours.</h2>
+      <div class="film-actions" data-scene="3">
+        <a class="btn" href="#menu">See the Menu</a>
+        <a class="btn btn-ghost" href="https://wa.me/36123456789" target="_blank" rel="noopener">Order on WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="layer-labels" aria-hidden="true">
+      <span class="label" data-layer="bun-top">Sesame brioche crown</span>
+      <span class="label" data-layer="lettuce">Crisp garden lettuce</span>
+      <span class="label" data-layer="tomato">Vine tomato</span>
+      <span class="label" data-layer="cheese">Molten cheddar</span>
+      <span class="label" data-layer="patty">Smashed beef patty</span>
+      <span class="label" data-layer="sauce">House stack sauce</span>
+      <span class="label" data-layer="bun-bottom">Toasted brioche base</span>
+    </div>
+
+    <div class="film-progress"><span id="progressBar"></span></div>
+    <div class="scroll-hint" id="scrollHint">Scroll ↓</div>
+  </div>
+</section>
+
+<section id="layers" class="section">
+  <p class="kicker reveal">01 · The Layers</p>
+  <h2 class="reveal">Pure quality,<br/>every layer.</h2>
+  <div class="layer-grid">
+    <article class="layer-card reveal"><div class="layer-emoji">🍞</div><h3>Brioche, toasted</h3><p>Baked each morning, toasted in beef fat for a golden edge.</p></article>
+    <article class="layer-card reveal"><div class="layer-emoji">🥩</div><h3>Beef, smashed thin</h3><p>Pressed hard on the flat-top so the edges caramelise and crisp.</p></article>
+    <article class="layer-card reveal"><div class="layer-emoji">🧀</div><h3>Cheddar, molten</h3><p>Two slices, melted under a cloche until they drape the patty.</p></article>
+    <article class="layer-card reveal"><div class="layer-emoji">🥬</div><h3>Greens, crisp</h3><p>Lettuce and tomato cut to order — never yesterday's prep.</p></article>
+  </div>
+</section>
+
+<section id="griddle" class="section alt">
+  <p class="kicker reveal">02 · The Griddle</p>
+  <h2 class="reveal">Ninety seconds<br/>of theatre.</h2>
+  <div class="stats">
+    <div class="stat reveal"><strong>230°C</strong><span>Flat-top temperature</span></div>
+    <div class="stat reveal"><strong>90s</strong><span>One smash, one flip</span></div>
+    <div class="stat reveal"><strong>450</strong><span>kcal, high protein</span></div>
+    <div class="stat reveal"><strong>100%</strong><span>Fresh, never frozen</span></div>
+  </div>
+  <div class="steps">
+    <div class="step reveal"><span>SMASH</span><p>The ball of beef hits the steel and is pressed thin — maximum contact, maximum crust.</p></div>
+    <div class="step reveal"><span>CRUST</span><p>Lace edges form. The sound tells the cook when it's ready. No timers, just craft.</p></div>
+    <div class="step reveal"><span>MELT</span><p>Cheddar goes on, the cloche comes down, steam does the rest.</p></div>
+  </div>
+</section>
+
+<section id="menu" class="section">
+  <p class="kicker reveal">03 · The Line-Up</p>
+  <h2 class="reveal">Three ways to<br/>lose your composure.</h2>
+  <div class="cards">
+    <article class="card reveal">
+      <div class="card-img img-classic">🍔</div>
+      <h3>The Classic Stack</h3>
+      <p>Double smashed patty, cheddar, lettuce, tomato, house sauce.</p>
+      <div class="price">3,290 Ft</div>
+      <a class="btn btn-small" href="https://wa.me/36123456789" target="_blank" rel="noopener">Order</a>
+    </article>
+    <article class="card reveal">
+      <div class="card-img img-fire">🌶️</div>
+      <h3>The Firestack</h3>
+      <p>Chilli honey glaze, jalapeños, pepper jack, crispy onions.</p>
+      <div class="price">3,790 Ft</div>
+      <a class="btn btn-small" href="https://wa.me/36123456789" target="_blank" rel="noopener">Order</a>
+    </article>
+    <article class="card reveal">
+      <div class="card-img img-truffle">🍄</div>
+      <h3>The Truffle</h3>
+      <p>Truffle mayo, swiss cheese, caramelised onions, rocket.</p>
+      <div class="price">4,290 Ft</div>
+      <a class="btn btn-small" href="https://wa.me/36123456789" target="_blank" rel="noopener">Order</a>
+    </article>
+  </div>
+</section>
+
+<section id="story" class="section alt">
+  <p class="kicker reveal">04 · The Story</p>
+  <h2 class="reveal">We don't make fast food.<br/>We make food. Slowly.</h2>
+  <p class="story-text reveal">STACKHOUSE started with one flat-top, one stubborn idea, and a queue that never really went away. Patties are hand-formed every morning, buns arrive still warm, and the griddle never drops below 230 degrees. Messy. Juicy. Perfect — that's the whole business plan.</p>
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee">
+      <span>MESSY · JUICY · PERFECT ·</span><span>MESSY · JUICY · PERFECT ·</span>
+      <span>MESSY · JUICY · PERFECT ·</span><span>MESSY · JUICY · PERFECT ·</span>
+    </div>
+  </div>
+</section>
+
+<section id="visit" class="section">
+  <p class="kicker reveal">05 · Visit</p>
+  <h2 class="reveal">Quality that<br/>travels with you.</h2>
+  <div class="cities">
+    <div class="city reveal"><h3>District VII</h3><p>Király utca 12 · 11:00–23:00</p></div>
+    <div class="city reveal"><h3>District XIII</h3><p>Lehel tér 4 · 11:00–22:00</p></div>
+    <div class="city reveal"><h3>District XI</h3><p>Bartók Béla út 30 · 11:00–22:00</p></div>
+  </div>
+  <div class="visit-cta reveal">
+    <a class="btn" href="https://wa.me/36123456789" target="_blank" rel="noopener">💬 Order on WhatsApp</a>
+    <a class="btn btn-ghost" href="tel:+36123456789">📞 +36 1 234 5678</a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 STACKHOUSE — Cinematic 3D demo website built by Robin Mia</p>
+</footer>
+
+<a class="whatsapp-float" href="https://wa.me/36123456789" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
