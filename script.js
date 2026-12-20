@@ -54,12 +54,12 @@ let modelReady = false;
 
 // Layer bands by height (model Y range is about -0.678 .. 0.678)
 const BANDS = [
-  { max: -0.38, explode: -0.95 }, // bottom bun
-  { max: -0.18, explode: -0.3 },  // patty
-  { max: 0.02, explode: 0.35 },   // cheese
-  { max: 0.18, explode: 1.0 },    // tomato & greens
-  { max: 0.32, explode: 1.65 },   // lettuce
-  { max: Infinity, explode: 2.35 }, // top bun
+  { max: -0.38, explode: -0.7 },  // bottom bun
+  { max: -0.18, explode: -0.22 }, // patty
+  { max: 0.02, explode: 0.26 },   // cheese
+  { max: 0.18, explode: 0.74 },   // tomato & greens
+  { max: 0.32, explode: 1.22 },   // lettuce
+  { max: Infinity, explode: 1.74 }, // top bun
 ];
 
 function sliceIntoLayers(sourceMesh) {
@@ -97,20 +97,28 @@ function sliceIntoLayers(sourceMesh) {
   });
 }
 
+const modelLoading = document.getElementById("modelLoading");
 new GLTFLoader().load(
   MODEL_URL,
   (gltf) => {
     let source = null;
     gltf.scene.traverse((o) => { if (o.isMesh && !source) source = o; });
-    if (!source) return;
+    if (!source) {
+      if (modelLoading) modelLoading.textContent = "🍔 The 3D burger could not load — please refresh.";
+      return;
+    }
     layers = sliceIntoLayers(source);
     layers.forEach((l) => burger.add(l));
     burger.scale.setScalar(1.85);
     modelReady = true;
+    if (modelLoading) modelLoading.classList.add("done");
     layout();
   },
   undefined,
-  (err) => console.error("Burger model failed to load", err)
+  (err) => {
+    console.error("Burger model failed to load", err);
+    if (modelLoading) modelLoading.textContent = "🍔 The 3D burger could not load — please refresh.";
+  }
 );
 
 // ---------- Steam (visible in the griddle scene) ----------
@@ -165,8 +173,8 @@ function lerp(a, b, t) { return a + (b - a) * t; }
 // Camera keyframes: [progress, azimuth, elevation, distance, targetY]
 const keys = [
   [0.0, -0.55, 0.62, 9.5, 0.0],
-  [0.28, 0.35, 0.35, 8.2, 0.3],
-  [0.52, 0.9, 0.22, 8.6, 0.7],
+  [0.28, 0.35, 0.35, 8.8, 0.3],
+  [0.52, 0.9, 0.22, 10.6, 0.5],
   [0.72, 1.45, -0.05, 6.2, -0.2],
   [0.88, 1.9, 0.18, 7.6, 0.1],
   [1.0, 2.25, 0.4, 10.5, 0.0],
@@ -245,7 +253,7 @@ function animate() {
     layers.forEach((layer, i) => {
       const stagger = smooth(0, 1, clamp01(ex * 1.25 - i * 0.035));
       layer.position.y = lerp(layer.userData.baseY, layer.userData.explodeY, stagger);
-      layer.rotation.y = stagger * (i % 2 === 0 ? 0.22 : -0.22);
+      layer.rotation.y = stagger * (i % 2 === 0 ? 0.12 : -0.12);
     });
     burger.rotation.y = Math.sin(t * 0.25) * 0.06;
   }
